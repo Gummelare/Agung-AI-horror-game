@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class CharacterMovement : MonoBehaviour
@@ -21,7 +20,13 @@ public class CharacterMovement : MonoBehaviour
     private float _currentSpeed = 1;
 
 
-    public bool IsSprint => _isSprint;
+    public bool IsSprint => _isSprint; 
+
+    public bool Enabled {get; private set;} = true;
+    public void SetEnabled(bool isEnabled)     
+    {
+        Enabled = isEnabled;
+    }
     public void SetMoveDirection(Vector2 inputDirection)
     {
         _movementDirection = new Vector3(inputDirection.x, 0, inputDirection.y);
@@ -34,10 +39,14 @@ public class CharacterMovement : MonoBehaviour
 
     public void Move()
     {
-        CalculatedVelocityXZ();
-        CalculatedVelocityY();
-        Vector3 velocity = new Vector3(_velocityXZ.x, _velocityY, _velocityXZ.z);
-        _characterController.Move(velocity * Time.deltaTime);
+        if (Enabled == true)
+        {
+            CalculatedVelocityXZ();
+            CalculatedVelocityY();
+            Vector3 velocity = new Vector3(_velocityXZ.x, _velocityY, _velocityXZ.z);
+            _characterController.Move(velocity * Time.deltaTime);
+        }
+
     }
 
     private void Awake()

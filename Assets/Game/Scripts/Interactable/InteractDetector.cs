@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class InteractDetector : MonoBehaviour
@@ -18,6 +17,13 @@ public class InteractDetector : MonoBehaviour
     private IInteractable _detectedInteractable;
     private bool _isInteracting;
 
+    public bool Enabled { get; private set; } = true;
+
+    public void SetEnabled(bool isEnabled)
+    {
+        Enabled = isEnabled;
+    }
+
     private void Update()
     {
         UpdateDetection();
@@ -31,26 +37,29 @@ public class InteractDetector : MonoBehaviour
             return;
         }
 
-        Transform cameraTransform = Camera.main.transform;
-
-        bool isDetectingInteractable = Physics.BoxCast(
-            cameraTransform.position,
-            _detectorBoxSize * 0.5f,
-            cameraTransform.forward,
-            out RaycastHit hit,
-            Quaternion.identity,
-            _detectorDistance,
-            _interactableLayer
-        );
-
-        if (isDetectingInteractable)
+        if (Enabled == true)
         {
-            // Munculkan Object Yang terdeteksi
-            IInteractable interactable = hit.collider.gameObject.GetComponent<IInteractable>();
+            Transform cameraTransform = Camera.main.transform;
 
-            if (interactable != null)
+            bool isDetectingInteractable = Physics.BoxCast(
+                cameraTransform.position,
+                _detectorBoxSize * 0.5f,
+                cameraTransform.forward,
+                out RaycastHit hit,
+                Quaternion.identity,
+                _detectorDistance,
+                _interactableLayer
+            );
+
+            if (isDetectingInteractable)
             {
-                _detectedInteractable = interactable;
+                // Munculkan Object Yang terdeteksi
+                IInteractable interactable = hit.collider.gameObject.GetComponent<IInteractable>();
+
+                if (interactable != null)
+                {
+                    _detectedInteractable = interactable;
+                }
             }
         }
     }
@@ -70,41 +79,44 @@ public class InteractDetector : MonoBehaviour
         Transform cameraTransform = Camera.main.transform;
         Gizmos.color = Color.red;
 
-        bool isDetectingInteractable = Physics.BoxCast(
-            cameraTransform.position,
-            _detectorBoxSize * 0.5f,
-            cameraTransform.forward,
-            out RaycastHit hit,
-            Quaternion.identity,
-            _detectorDistance,
-            _interactableLayer
-        );
-
-        if (isDetectingInteractable)
+        if (Enabled == true)
         {
-            Gizmos.color = Color.green;
-
-            Gizmos.DrawLine(
+            bool isDetectingInteractable = Physics.BoxCast(
                 cameraTransform.position,
-                cameraTransform.position + cameraTransform.forward * hit.distance
+                _detectorBoxSize * 0.5f,
+                cameraTransform.forward,
+                out RaycastHit hit,
+                Quaternion.identity,
+                _detectorDistance,
+                _interactableLayer
             );
 
-            Gizmos.DrawWireCube(
-                cameraTransform.position + cameraTransform.forward * hit.distance,
-                _detectorBoxSize
-            );
-        }
-        else
-        {
-            Gizmos.DrawLine(
-                cameraTransform.position,
-                cameraTransform.position + cameraTransform.forward * _detectorDistance
-            );
+            if (isDetectingInteractable)
+            {
+                Gizmos.color = Color.green;
 
-            Gizmos.DrawWireCube(
-                cameraTransform.position + cameraTransform.forward * _detectorDistance,
-                _detectorBoxSize
-            );
+                Gizmos.DrawLine(
+                    cameraTransform.position,
+                    cameraTransform.position + cameraTransform.forward * hit.distance
+                );
+
+                Gizmos.DrawWireCube(
+                    cameraTransform.position + cameraTransform.forward * hit.distance,
+                    _detectorBoxSize
+                );
+            }
+            else
+            {
+                Gizmos.DrawLine(
+                    cameraTransform.position,
+                    cameraTransform.position + cameraTransform.forward * _detectorDistance
+                );
+
+                Gizmos.DrawWireCube(
+                    cameraTransform.position + cameraTransform.forward * _detectorDistance,
+                    _detectorBoxSize
+                );
+            }
         }
     }
 }

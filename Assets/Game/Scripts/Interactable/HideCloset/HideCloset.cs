@@ -1,4 +1,3 @@
-
 using System.Collections;
 using UnityEngine;
 
@@ -25,6 +24,8 @@ public class HideCloset : MonoBehaviour, IInteractable
     private PlayerCharacter _hidingPlayer;
 
     private Coroutine _hideCoroutine;
+    private Coroutine _unhideCoroutine;
+    private InputManager _input;
 
     public string Name => _name;
 
@@ -33,6 +34,7 @@ public class HideCloset : MonoBehaviour, IInteractable
         if (_hidePosition != null && _unhidePosition != null && _door != null)
         {
             _hidingPlayer = character;
+            _input = character.Input;
 
             if (_hideCoroutine != null)
             {
@@ -45,7 +47,10 @@ public class HideCloset : MonoBehaviour, IInteractable
 
     public IEnumerator Hide()
     {
+        _hidingPlayer.SetIsHiding(true);
         _hidingPlayer.Camera.SetCameraInputEnabled(false);
+        _hidingPlayer.Movement.SetEnabled(false);
+        _hidingPlayer.interactDetector.SetEnabled(false);
         _hidingPlayer.Camera.ResetCameraRotation();
 
         _door.Open();
@@ -54,7 +59,7 @@ public class HideCloset : MonoBehaviour, IInteractable
 
         float time = 0f;
         Vector3 startPosition = _hidingPlayer.transform.position;
-        float startPanAxis = _hidingPlayer.Camera.PanAxis;
+        float startRotation = _hidingPlayer.Camera.PanAxis;
 
         while (time < _duration)
         {
@@ -69,7 +74,7 @@ public class HideCloset : MonoBehaviour, IInteractable
             );
 
             float panAxis = Mathf.LerpAngle(
-                startPanAxis,
+                startRotation,
                 _hidePosition.eulerAngles.y,
                 t
             );
@@ -85,11 +90,24 @@ public class HideCloset : MonoBehaviour, IInteractable
 
         yield return new WaitWhile(() => _door.IsAnimating);
 
+        _input.OnInteractInput.AddListener(StopHiding);
         _hideCoroutine = null;
+    }
+
+    public void StopHiding()
+    {
+        if (_unhideCoroutine != null)
+        {
+            StopCoroutine(_unhideCoroutine);
+        }
+
+        _unhideCoroutine = StartCoroutine(UnHide());
     }
 
     public IEnumerator UnHide()
     {
+        _input.OnInteractInput.RemoveListener(StopHiding);
+
         _door.Open();
 
         yield return new WaitWhile(() => _door.IsAnimating);
@@ -123,12 +141,15 @@ public class HideCloset : MonoBehaviour, IInteractable
 
         _hidingPlayer.transform.position = _unhidePosition.position;
 
-        _hidingPlayer.Camera.SetCameraInputEnabled(true);
-
         _door.Close();
+        _hidingPlayer.Camera.SetCameraInputEnabled(true);
+        _hidingPlayer.Movement.SetEnabled(true);
+        _hidingPlayer.interactDetector.SetEnabled(true);
+        _hidingPlayer.SetIsHiding(false);
+        _hidingPlayer = null;
 
         yield return new WaitWhile(() => _door.IsAnimating);
 
-        _hideCoroutine = null;
+        _unhideCoroutine = null;
     }
 }

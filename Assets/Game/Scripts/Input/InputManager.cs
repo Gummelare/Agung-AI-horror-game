@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -9,6 +8,8 @@ public class InputManager : MonoBehaviour, IPlayerActions
     public UnityEvent<Vector2> OnMoveInput;
     public UnityEvent<bool> OnSprintInput;
     public UnityEvent OnInteractInput;
+    public UnityEvent OnFlashlightInput;
+
     private GameInputAction _inputAction;
 
     public void OnInterect(InputAction.CallbackContext context)
@@ -31,6 +32,7 @@ public class InputManager : MonoBehaviour, IPlayerActions
         {
             OnSprintInput?.Invoke(true);
         }
+
         if (context.canceled)
         {
             OnSprintInput?.Invoke(false);
@@ -50,5 +52,13 @@ public class InputManager : MonoBehaviour, IPlayerActions
 
         // Mendaftarkan callback input dari action map Player
         _inputAction.Player.SetCallbacks(this);
+    }
+
+    public void OnFlashlight(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            OnFlashlightInput?.Invoke();
+        }
     }
 }
