@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class InteractDetector : MonoBehaviour
@@ -59,8 +60,29 @@ public class InteractDetector : MonoBehaviour
                 if (interactable != null)
                 {
                     _detectedInteractable = interactable;
+                    HUDManager.Instance.InteractionInfoUI.SetNameText(_detectedInteractable.Name);
+                    HUDManager.Instance.InteractionInfoUI.SetVisible(true);
+                    HUDManager.Instance.crosshairUI.SetHighlight(true);
+                }
+                else
+                {
+                    _detectedInteractable = null;
+                    HUDManager.Instance.InteractionInfoUI.SetVisible(false);
+                    HUDManager.Instance.crosshairUI.SetHighlight(false);
                 }
             }
+            else
+            {
+                _detectedInteractable = null;
+                HUDManager.Instance.InteractionInfoUI.SetVisible(false);
+                HUDManager.Instance.crosshairUI.SetHighlight(false);
+            }
+        }
+        else
+        {
+            _detectedInteractable = null;
+            HUDManager.Instance.InteractionInfoUI.SetVisible(false);
+            HUDManager.Instance.crosshairUI.SetHighlight(false);
         }
     }
 
@@ -71,6 +93,8 @@ public class InteractDetector : MonoBehaviour
             _detectedInteractable.Interact(_owner);
             _detectedInteractable = null;
             _isInteracting = true;
+            HUDManager.Instance.InteractionInfoUI.SetVisible(false);
+            HUDManager.Instance.crosshairUI.SetHighlight(false);
         }
     }
 

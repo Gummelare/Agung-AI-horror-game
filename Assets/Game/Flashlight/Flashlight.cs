@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class Flashlight : MonoBehaviour
@@ -16,13 +17,14 @@ public class Flashlight : MonoBehaviour
 
     private float _batteryLevel;
 
-    public bool HasFlashlight => _owner.Inventory.CheckItem("FlashLight_001");
+    public bool HasFlashlight => _owner != null && _owner.Inventory != null && _owner.Inventory.CheckItem("FlashLight_001");
 
     public bool HasBattery => _batteryLevel > 0;
 
-    private void Awake()
+    private void Start()
     {
         _batteryLevel = _initialBatteryLevel;
+        UpdateBatteryUI();
     }
 
     public void UseFlashlight()
@@ -40,20 +42,34 @@ public class Flashlight : MonoBehaviour
         }
     }
 
+    public void SetBatteryLevel(float BatteryLevel)
+    {
+        _batteryLevel = _batteryLevel + BatteryLevel;
+        _batteryLevel = Mathf.Clamp(_batteryLevel, 0, _initialBatteryLevel);
+
+        UpdateBatteryUI();
+    }
+
+    public void RefillBatteryLevel()
+    {
+        _batteryLevel = _initialBatteryLevel;
+        _batteryLevel = Mathf.Clamp(_batteryLevel, 0, _initialBatteryLevel);
+
+        UpdateBatteryUI();
+    }
+
     private void Update()
     {
         UpdateFlashlightRotation();
         UpdateBatteryLevel();
     }
 
-    public void RefillBatteryLevel()
-    {
-        _batteryLevel = _initialBatteryLevel;
-    }
-
     private void UpdateFlashlightRotation()
     {
-        _light.transform.rotation = Camera.main.transform.rotation;
+        if (_light != null && Camera.main != null)
+        {
+            _light.transform.rotation = Camera.main.transform.rotation;
+        }
     }
 
     private void UpdateBatteryLevel()
@@ -69,6 +85,18 @@ public class Flashlight : MonoBehaviour
                 _batteryLevel = 0;
                 _light.enabled = false;
             }
+
+            _batteryLevel = Mathf.Clamp(_batteryLevel, 0, _initialBatteryLevel);
+
+            UpdateBatteryUI();
+        }
+    }
+
+    private void UpdateBatteryUI()
+    {
+        if (HUDManager.Instance != null && HUDManager.Instance.BatteryLevelUI != null)
+        {
+            HUDManager.Instance.BatteryLevelUI.UpdateBatteryUI(_batteryLevel, _initialBatteryLevel);
         }
     }
 }

@@ -8,14 +8,14 @@ using Action = Unity.Behavior.Action;
 [Serializable, GeneratePropertyBag]
 [NodeDescription(
     name: "Wait Until Reach Destination",
-    story: "[Agent] Wait Until Reach Destination",
+    story: "[AI] Wait Until Reach Destination",
     category: "Action",
     id: "7dc9e5afc5b6fdd1bd40e26c84f98138"
 )]
 public partial class WaitUntilReachDestinationAction : Action
 {
     [SerializeReference]
-    public BlackboardVariable<GhostAiController> Agent;
+    public BlackboardVariable<GhostAiController> AI;
 
     protected override Status OnStart()
     {
@@ -24,12 +24,12 @@ public partial class WaitUntilReachDestinationAction : Action
 
     protected override Status OnUpdate()
     {
-        if (Agent.Value == null)
+        if (AI.Value == null)
         {
             return Status.Failure;
         }
 
-        NavMeshAgent agent = Agent.Value.NavMeshAgent;
+        NavMeshAgent agent = AI.Value.NavMeshAgent;
 
         if (agent == null)
         {

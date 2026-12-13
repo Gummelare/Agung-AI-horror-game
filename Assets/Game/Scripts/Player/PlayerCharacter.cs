@@ -1,4 +1,6 @@
+
 using UnityEngine;
+using UnityEngine.Events;
 
 public class PlayerCharacter : MonoBehaviour
 {
@@ -19,8 +21,10 @@ public class PlayerCharacter : MonoBehaviour
 
     [SerializeField]
     private InputManager _input;
+
     [SerializeField]
     private Flashlight _flashlight;
+
     public CharacterMovement Movement => _movement;
     public PlayerCharacterStamina Stamina => _stamina;
     public InventoryManager Inventory => _inventory;
@@ -29,7 +33,11 @@ public class PlayerCharacter : MonoBehaviour
     public InputManager Input => _input;
     public Flashlight Flashlight => _flashlight;
 
+    public UnityEvent OnDeath;
+
     public bool IsHiding { get; private set; }
+
+    private bool _isDead;
 
     public void SetIsHiding(bool isHiding)
     {
@@ -38,7 +46,17 @@ public class PlayerCharacter : MonoBehaviour
 
     public void Death()
     {
-        Debug.Log ("Lose!");
+        if (_isDead == true)
+        {
+            return;
+        }
+
+        _isDead = true;
+
+        Cursor.visible = true;
+        Cursor.lockState = CursorLockMode.None;
+
+        OnDeath?.Invoke();
     }
 
     private void Awake()

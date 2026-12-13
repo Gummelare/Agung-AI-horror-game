@@ -43,4 +43,3 @@ public partial class ValidateNavMeshAction : Action
     {
     }
 }
-

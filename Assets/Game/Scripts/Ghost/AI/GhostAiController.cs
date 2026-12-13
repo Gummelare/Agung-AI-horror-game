@@ -1,3 +1,4 @@
+
 using System.Collections;
 using Unity.Behavior;
 using UnityEngine;
@@ -24,6 +25,8 @@ public class GhostAiController : MonoBehaviour
     public SightPerception SightPerception => _sightPerception;
 
     public UnityEvent OnDespawn;
+
+    private bool _hasHitPlayer;
 
     public void Despawn()
     {
@@ -53,14 +56,32 @@ public class GhostAiController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
-        {
-            PlayerCharacter character = collision.gameObject.GetComponent<PlayerCharacter>();
+        CheckPlayerHit(collision.collider);
+    }
 
-            if (character != null)
-            {
-                character.Death();
-            }
+    private void OnTriggerEnter(Collider other)
+    {
+        CheckPlayerHit(other);
+    }
+
+    private void CheckPlayerHit(Collider other)
+    {
+        if (_hasHitPlayer == true)
+        {
+            return;
+        }
+
+        PlayerCharacter character = other.GetComponentInParent<PlayerCharacter>();
+
+        if (character == null)
+        {
+            character = other.GetComponentInChildren<PlayerCharacter>();
+        }
+
+        if (character != null)
+        {
+            _hasHitPlayer = true;
+            character.Death();
         }
     }
 }

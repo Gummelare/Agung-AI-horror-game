@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -35,7 +36,12 @@ public class GhostSpawner : MonoBehaviour
         float spawnDelay = Random.Range(_minSpawnDelay, _maxSpawnDelay);
         yield return new WaitForSeconds(spawnDelay);
 
-        if (_aiController.Target != null && _aiController.Target.IsHiding == true)
+        if (_aiController == null || _aiController.Target == null)
+        {
+            yield break;
+        }
+
+        if (_aiController.Target.IsHiding == true)
         {
             RestartSpawn();
             yield break;
@@ -46,6 +52,11 @@ public class GhostSpawner : MonoBehaviour
 
     public void SpawnGhost()
     {
+        if (_aiController == null || _aiController.Target == null)
+        {
+            return;
+        }
+
         float spawnDistance = Random.Range(_minSpawnDistance, _maxSpawnDistance);
 
         Vector3 spawnPos = _aiController.Target.transform.position -
@@ -53,12 +64,24 @@ public class GhostSpawner : MonoBehaviour
 
         spawnPos.y = _aiController.transform.position.y;
 
+        _aiController.gameObject.SetActive(true);
+
         _aiController.NavMeshAgent.enabled = true;
         _aiController.NavMeshAgent.Warp(spawnPos);
+
         _aiController.transform.LookAt(_aiController.Target.transform);
 
-        _aiController.gameObject.SetActive(true);
+        StartCoroutine(InitializeBehaviorGraph());
+    }
+
+    private IEnumerator InitializeBehaviorGraph()
+    {
+        _aiController.BehaviorGraphAgent.enabled = true;
+
+        yield return null;
+
+        _aiController.BehaviorGraphAgent.SetVariableValue("AI Controller", _aiController);
+        _aiController.BehaviorGraphAgent.SetVariableValue("Target", _aiController.Target.transform);
         _aiController.BehaviorGraphAgent.SetVariableValue("LastSeenPosition", _aiController.Target.transform.position);
-        _aiController.BehaviorGraphAgent.enabled = true ;
     }
 }
